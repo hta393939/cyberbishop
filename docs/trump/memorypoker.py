@@ -31,6 +31,11 @@ SE_WALK = 6
 
 HIGH_ACE = 14
 
+# 128, 32 から 16, 2
+EI_OK = 16
+EI_NG = 20
+EI_CURSOR = 28
+
 MODE_TITLE = "title"
 MODE_PLAY = "play"
 MODE_GAME_OVER = "game_over"
@@ -238,9 +243,10 @@ class KeepSprite(BaseSprite):
     if not self.visible:
       return
 
-    start_x = 8 * self.index + (8 if (pyxel.frame_count % 30) < 15 else 0)
+    # 32 で4step一周
+    start_x = 8 * self.index + 8 * ((pyxel.frame_count & 31) // 8)
     pyxel.blt(self.x, self.y, 0,
-      start_x, 16, self.w, self.h, CI_TR0)
+      start_x, 32, self.w, self.h, CI_TR0)
 
       # Debug
       #pyxel.rectb(self.x, self.y, self.w, self.h, 3)
@@ -301,7 +307,7 @@ class PlayerSprite(BaseSprite):
 
   def draw(self):
     """ 描画処理 """
-    start_x = 176 + (8 if (pyxel.frame_count % 30) < 15 else 0)
+    start_x = 128 + 8 * ((pyxel.frame_count & 31) // 8)
     pyxel.blt(self.x, self.y, 0,
       start_x, 16, self.w, self.h, CI_TR0)
       # Debug
@@ -385,7 +391,8 @@ class Game:
     self.player = PlayerSprite(0, 0)
     self.keep = KeepSprite(0, 0, 28)
     self.keep.visible = False
-    self.effs = [KeepSprite(4, -1, 24), KeepSprite(5, -1, 26)]
+    self.effs = [KeepSprite(4, -1, EI_OK),
+      KeepSprite(5, -1, EI_OK), KeepSprite(6, -1, EI_OK), KeepSprite(7, -1, EI_OK)]
     for v in self.effs:
       v.visible = False
 
@@ -400,7 +407,6 @@ class Game:
     pyxel.run(self.update, self.draw)
 
     # my_resource.pyxpal 取りに行ってるんだが??
-
 
 
   def update(self):
@@ -479,11 +485,13 @@ class Game:
 
   def reset(self):
     """ ステージを初期化 """
-    #global GAME_GENRE, GAME_NAME
 
     self.score = 0
     self.miss = 0
     self.fail_count = 0
+
+    for eff in self.effs:
+      eff.visible = False
 
     # カーソル
     self.player.x = 10
@@ -493,6 +501,7 @@ class Game:
       self.set_card_by_phase()
     else:
       self.set_card()
+
 
   def control(self):
     """ コントロール """
@@ -609,7 +618,7 @@ class Game:
         eff.bx = v2.bx
         eff.by = v2.by
         eff.calc()
-        eff.index = 24
+        eff.index = EI_OK
         eff.timer = 45
 
       self.selected.pop(index)
@@ -626,7 +635,7 @@ class Game:
         eff.bx = v.bx
         eff.by = v.by
         eff.calc()
-        eff.index = 24
+        eff.index = EI_OK
         eff.timer = 45
       self.selected = []
 
@@ -635,7 +644,33 @@ class Game:
       pyxel.play(CH_SE, SE_SUC)
       self.score += 100
 
-      if self.score / 10 + self.miss == 26:
+      result = self.check_rest()
+      if result["rest"] == 2:
+        # 残りでチェック
+        additive = []
+        # opened がペアになっている
+        if len(result["nopaired"]) == 0 and len(result["rest_open"]) == 2:
+          if (result["rest_open"][0].num_equal(result["rest_open"][1])):
+            additive = result["rest_open"]
+
+        # opened 1枚と残りがペア
+        if len(result["nopaired"]) == 1 and len(result["rest_open"]) == 1:
+          if (result["nopaired"][0].num_equal(result["rest_open"][0])):
+            additive = [result["nopaired"][0], result["rest_open"][0]]
+
+        if len(additive) == 2:
+          for i, card in enumerate(additive):
+            card.paired = True
+            eff = effs[i + 2]
+            eff.bx = card.bx
+            eff.by = card.by
+            eff.calc()
+            eff.index = EI_OK
+            eff.timer = 45
+
+          result["rest"] -= 2
+
+      if result["rest"] == 0:
         self.game_mode = MODE_GAME_CLEAR
 
     else:
@@ -645,7 +680,7 @@ class Game:
         eff.bx = v2.bx
         eff.by = v2.by
         eff.calc()
-        eff.index = 26
+        eff.index = EI_NG
         eff.timer = 45
 
       self.miss += 1
@@ -655,6 +690,19 @@ class Game:
       if self.score < 0:
         self.score = 0
         self.game_mode = MODE_GAME_OVER
+
+
+  def check_rest(self):
+    """ペアになっていない残りチェック"""
+    ret = {"nopaired": [], "rest_open": [], "rest": 0}
+    for card in self.cards:
+      if not card.paired:
+        ret["nopaired"].append(card)
+    for card in self.opened:
+      if not card.paired:
+        ret["rest_open"].append(card)
+    ret["rest"] = len(ret["nopaired"]) + len(ret["rest_open"])
+    return ret
 
 
   def set_card(self):
