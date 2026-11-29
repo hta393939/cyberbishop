@@ -503,9 +503,10 @@ class Game:
     else:
       self.set_card()
 
-    # 初期3枚オープン
+    # 初期4枚オープン
     targets = [
       {"bx": 4, "by": 2}, # four card
+      {"bx": 9, "by": 2}, # two pair
       {"bx": 2, "by": 4},
       {"bx": 7, "by": 4},
     ]
@@ -669,7 +670,7 @@ class Game:
       self.score += 100
 
       result = self.check_rest()
-      print(f'rest, {result["rest"]}')
+      print(f'rest, {result["rest"]}, {len(self.cards)}')
       if result["rest"] == 2:
         # 残りでチェック
         additive = []
@@ -697,6 +698,9 @@ class Game:
 
       if result["rest"] == 0:
         self.game_mode = MODE_GAME_CLEAR
+        self.input_manager.fires[4] = False
+        self.input_manager.fires[5] = False
+        self.input_manager.fires[6] = False
         print(f'clear')
 
     else:
@@ -727,8 +731,8 @@ class Game:
     for card in self.opened:
       if not card.paired:
         ret["rest_open"].append(card)
-    ret["rest"] = len(ret["nopaired"]) + len(ret["rest_open"])
-    #ret["rest"] = len(ret["nopaired"])
+    #ret["rest"] = len(ret["nopaired"]) + len(ret["rest_open"])
+    ret["rest"] = len(ret["nopaired"])
     return ret
 
 
