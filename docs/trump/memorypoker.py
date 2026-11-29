@@ -1,4 +1,3 @@
-# 2D
 
 import pyxel
 import math
@@ -9,7 +8,7 @@ W, H = 128, 128
 
 GAME_NAME = "memorypoker"
 GAME_GENRE = GAME_NAME
-# スート
+# スート公開ルールの場合 True
 OPEN_SUIT = True
 
 MES_Y = 120
@@ -538,6 +537,7 @@ class Game:
     abut = self.input_manager.fires[4]
     bbut = self.input_manager.fires[5]
     cbut = self.input_manager.fires[6]
+    dbut = self.input_manager.fires[7]
     click = abut or bbut or cbut
 
     if click:
@@ -557,7 +557,8 @@ class Game:
         self.reset()
         return
 
-      if self.game_mode == MODE_GAME_CLEAR:
+    if self.game_mode == MODE_GAME_CLEAR:
+      if click or dbut:
         self.game_mode = MODE_PLAY
         pyxel.play(CH_SE, 3)
         pyxel.reset()
