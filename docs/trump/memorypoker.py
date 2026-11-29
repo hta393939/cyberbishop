@@ -34,6 +34,7 @@ HIGH_ACE = 14
 # 128, 32 から 16, 2
 EI_OK = 16
 EI_NG = 20
+EI_MINI = 24
 EI_CURSOR = 28
 
 MODE_TITLE = "title"
@@ -502,6 +503,30 @@ class Game:
     else:
       self.set_card()
 
+    # 初期3枚オープン
+    targets = [
+      {"bx": 4, "by": 2}, # four card
+      {"bx": 2, "by": 4},
+      {"bx": 7, "by": 4},
+    ]
+
+    self.selected = []
+    for i, v in enumerate(targets):
+      card = self.find_by_pos(v["bx"], v["by"])
+      if card:
+        card.is_face = True
+        self.selected.append(card)
+
+        eff = self.effs[i]
+        eff.bx = card.bx
+        eff.by = card.by
+        eff.calc()
+        eff.index = EI_CURSOR
+        eff.timer = 60
+
+    self.fail_count = 45
+
+
 
   def control(self):
     """ コントロール """
@@ -645,6 +670,7 @@ class Game:
       self.score += 100
 
       result = self.check_rest()
+      print(f'rest, {result["rest"]}')
       if result["rest"] == 2:
         # 残りでチェック
         additive = []
@@ -672,6 +698,7 @@ class Game:
 
       if result["rest"] == 0:
         self.game_mode = MODE_GAME_CLEAR
+        print(f'clear')
 
     else:
 
@@ -701,7 +728,8 @@ class Game:
     for card in self.opened:
       if not card.paired:
         ret["rest_open"].append(card)
-    ret["rest"] = len(ret["nopaired"]) + len(ret["rest_open"])
+    #ret["rest"] = len(ret["nopaired"]) + len(ret["rest_open"])
+    ret["rest"] = len(ret["nopaired"])
     return ret
 
 
@@ -933,7 +961,7 @@ class Game:
       break
 
 
-    print(f'high_ok, {high_ok}, rest, {cur.rest_num}, {cur}')
+    #print(f'high_ok, {high_ok}, rest, {cur.rest_num}, {cur}')
     # フラッシュ(5)
     flash_ok = False
     sseq = [0, 1, 2, 3]
@@ -1198,7 +1226,7 @@ class Game:
 
       self.opened.append(card)
 
-      cover = KeepSprite(card.bx, card.by, 30)
+      cover = KeepSprite(card.bx, card.by, EI_MINI)
       self.covers.append(cover)
 
     self.cards = cards
