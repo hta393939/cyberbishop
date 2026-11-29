@@ -524,8 +524,7 @@ class Game:
         eff.index = EI_CURSOR
         eff.timer = 60
 
-    self.fail_count = 45
-
+    self.fail_count = 60
 
 
   def control(self):
@@ -638,7 +637,7 @@ class Game:
       self.covers[i].visible = False
 
       for i2, v2 in enumerate((self.selected[index], v)):
-        v.paired = True
+        v2.paired = True
         eff = self.effs[i2]
         eff.bx = v2.bx
         eff.by = v2.by
@@ -728,8 +727,8 @@ class Game:
     for card in self.opened:
       if not card.paired:
         ret["rest_open"].append(card)
-    #ret["rest"] = len(ret["nopaired"]) + len(ret["rest_open"])
-    ret["rest"] = len(ret["nopaired"])
+    ret["rest"] = len(ret["nopaired"]) + len(ret["rest_open"])
+    #ret["rest"] = len(ret["nopaired"])
     return ret
 
 
