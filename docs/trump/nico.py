@@ -4,7 +4,7 @@ import math
 import copy
 import random
 
-W, H = 114, 128
+W, H = 128, 128
 
 GAME_NAME = "memorypoker"
 GAME_GENRE = GAME_NAME
@@ -15,6 +15,7 @@ CI_GROUND = 3
 CI_MAINFONT = 7
 # 透明キーインデックス
 CI_TR0 = 15
+CI_GRAY = 13
 
 CH_SE = 3
 
@@ -130,11 +131,11 @@ class BaseSprite:
 
 class ShotSprite(BaseSprite):
   def __init__(self, x, y):
-    super().__init__(x, y, 8, 8)
+    super().__init__(x, y, 16, 8)
 
   def draw(self):
     pyxel.blt(self.x, self.y, 0,
-      224, 64, self.w, self.h, CI_TR0)
+      224 + 16, 64, self.w, self.h, CI_TR0)
 
 class BossSprite(BaseSprite):
   def __init__(self, x, y):
@@ -206,9 +207,9 @@ class PlayerSprite(BaseSprite):
 
 
   def draw(self):
-    """ 描画処理 """
+    """ 描画処理 128, 48,   144, 64 """
     pyxel.blt(self.x, self.y, 0,
-      128, 48, self.w, self.h, CI_TR0)
+      144, 64, self.w, self.h, CI_TR0)
 
 # Game
 class Game:
@@ -225,7 +226,7 @@ class Game:
 
     # プレイヤーを初期化
     self.player = PlayerSprite(0, 0)
-    self.boss = BossSprite(60, 60)
+    self.boss = BossSprite(100, 60)
 
     self.shots = []
     for i in range(10):
@@ -319,6 +320,9 @@ class Game:
       pyxel.text(px, MES_Y, msg, CI_MAINFONT)     
 
     # スコアを描画
+    #pyxel.text(10+1, 4+1,
+    #  "SCORE: {:05}".format(self.score), 13)
+    pyxel.rect(0, 0, W, 16, CI_GRAY)
     pyxel.text(10, 4,
       "SCORE: {:05}".format(self.score), CI_MAINFONT)
 
