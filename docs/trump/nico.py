@@ -15,7 +15,9 @@ CI_GROUND = 3
 CI_MAINFONT = 7
 # 透明キーインデックス
 CI_TR0 = 15
+CI_WHITE = 7
 CI_GRAY = 13
+
 
 CH_SE = 3
 
@@ -352,7 +354,7 @@ class Game:
     # スコアを描画
     #pyxel.text(10+1, 4+1,
     #  "SCORE: {:05}".format(self.score), 13)
-    pyxel.rect(0, 0, W, 16, CI_GRAY)
+    #pyxel.rect(0, 0, W, 16, CI_GRAY)
     pyxel.text(10, 4,
       "SCORE: {:05}".format(self.score), CI_MAINFONT)
 
