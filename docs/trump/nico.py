@@ -75,7 +75,8 @@ class InputManager:
       pyxel.GAMEPAD1_AXIS_LEFTY,
     )
 
-    self.mod_mask = 7
+    self.mod_value = 10
+    #self.mod_mask = 15
     self.reset()
 
   def reset(self):
@@ -88,6 +89,7 @@ class InputManager:
       kdown = 0
       for k in keys:
         kdown += 1 if pyxel.btn(k) else 0
+        #kdown += 1
       if kdown >= 1:
         self.counts[i] += 1
       else:
@@ -95,12 +97,25 @@ class InputManager:
     
       self.fires[i] = self.counts[i] != 0
 
+    '''
     for (i, triggers) in enumerate(self.triggerss):
       trig = False
       for k in triggers:
         trig = trig or pyxel.btnp(k, 15, 4)
       self.fires[i + 4] = trig
+    '''
+
+    for (i, keys) in enumerate(self.triggerss):
+      kdown = 0
+      for k in keys:
+        #kdown += 1 if pyxel.btn(k) else 0
+        kdown += 1
+      if kdown >= 1:
+        self.counts[i + 4] += 1
+      else:
+        self.counts[i + 4] = 0
     
+      self.fires[i + 4] = (self.counts[i + 4] % self.mod_value) == 1
 
 
 class BaseSprite:
@@ -132,6 +147,15 @@ class BaseSprite:
 class ShotSprite(BaseSprite):
   def __init__(self, x, y):
     super().__init__(x, y, 16, 8)
+    self.vx = 1
+    self.enabled = True
+
+  def update(self):
+    super().update()
+    self.x += self.vx
+    if self.x >= W + 16:
+      self.enabled = False
+
 
   def draw(self):
     pyxel.blt(self.x, self.y, 0,
@@ -274,6 +298,12 @@ class Game:
 
     for shot in self.shots:
       shot.update()
+    num = len(self.shots)
+    for i in range(num):
+      index = num - 1 - i
+      if not self.shots[index].enabled:
+        self.shots.pop(index)
+
 
     for nico in self.nicos:
       nico.update()
@@ -374,10 +404,23 @@ class Game:
   def play_control(self):
     self.fail_count -= 1
     if self.fail_count == 0:
-      for v in self.selected:
-        v.is_face = False
-      self.selected = []
+      # 時間で発動するイベント処理
+      pass
 
+    fires = self.input_manager.fires
+    abut = fires[4]
+    if abut:
+      self.fire()
+
+
+
+  def fire(self):
+    bx = self.player.x
+    by = self.player.y
+    bx += 16
+    by += 4
+    shot = ShotSprite(bx, by)
+    self.shots.append(shot)
 
 
   def shuffle(self, target):
