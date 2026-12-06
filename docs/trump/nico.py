@@ -4,6 +4,8 @@ import math
 import copy
 import random
 
+from res import Res
+
 W, H = 114, 128
 
 GAME_NAME = "memorypoker"
@@ -18,19 +20,8 @@ CI_TR0 = 15
 CI_WHITE = 7
 CI_GRAY = 13
 
-
+CH_SUBSE = 2
 CH_SE = 3
-
-SE_SUC = 0
-SE_BEEP = 1
-SE_ON = 2
-SE_MOVE = 3
-SE_MENU = 4
-SE_CANCEL = 5
-SE_WALK = 6
-
-SE_FOO = 25
-SE_BAR = 25
 
 
 # 128, 32 から 16, 2
@@ -41,6 +32,7 @@ EI_CURSOR = 28
 
 MODE_TITLE = "20TH!"
 MODE_PLAY = "play"
+MODE_GAME_CLEAR = "CLEAR!"
 MODE_GAME_OVER = "GAME OVER"
 
 
@@ -185,8 +177,10 @@ class BossSprite(BaseSprite):
     super().__init__(x, y, 16, 16)
 
   def draw(self):
+    topo = pyxel.frame_count % 30
+    u = 160 + (0 if topo < 15 else 16)
     pyxel.blt(self.x, self.y, 0,
-      176, 64, self.w, self.h, CI_TR0)
+      u, 64, self.w, self.h, CI_TR0)
 
 
 class KeepSprite(BaseSprite):
@@ -269,7 +263,7 @@ class Game:
 
     # プレイヤーを初期化
     self.player = PlayerSprite(0, 0)
-    self.boss = BossSprite(96, 64)
+    self.boss = BossSprite(80, 64)
 
     self.shots = []
 
@@ -292,6 +286,7 @@ class Game:
     pyxel.init(W, H, title="nico")
     pyxel.mouse(True)  
     pyxel.load("my_resource.pyxres")
+    pyxel.playm(1, loop=False)
     pyxel.run(self.update, self.draw)
 
     # my_resource.pyxpal 取りに行ってるんだが??  
@@ -320,6 +315,8 @@ class Game:
       index = num - 1 - i
       if not self.shots[index].enabled:
         self.shots.pop(index)
+
+    self.hittest()
 
 
     for nico in self.nicos:
@@ -383,11 +380,8 @@ class Game:
       eff.visible = False
 
     # カーソル
-    self.player.x = 8
-    self.player.y = 20 + 4 * 20
-
-    #pyxel.playm(1, loop=False)
-
+    self.player.x = 16
+    self.player.y = 32
 
 
   def control(self):
@@ -435,7 +429,7 @@ class Game:
 
 
   def fire(self):
-    pyxel.play(CH_SE, SE_FOO)
+    pyxel.play(CH_SE, Res.SE_SHOT22)
 
 
     bx = self.player.x
@@ -444,6 +438,43 @@ class Game:
     by += 4
     shot = ShotSprite(bx, by)
     self.shots.append(shot)
+
+
+  def hittest(self):
+    bx = self.boss.x
+    by = self.boss.y
+
+    hs = []
+
+    num = len(self.shots)
+    for i in range(num):
+      index = num - 1 - i
+      shot = self.shots[index]
+      # intersect
+      x = shot.x
+      y = shot.y
+
+      if x + 4 < bx and x < bx + 8 and y + 4 < by and y < by + 4:
+        hs.append(self.shots.pop(index))
+        pass
+      else:
+        continue
+      
+
+    if len(hs) <= 0:
+      return
+
+    pyxel.play(CH_SUBSE, Res.SE_PING27)
+
+    for i, shot in enumerate(hs):
+      self.score += 100
+      if self.score >= 2525:
+        self.score = 2525
+        if self.game_mode != MODE_GAME_CLEAR:
+          self.game_mode = MODE_GAME_CLEAR
+          pyxel.playm(1, loop=False)
+    hs = None
+
 
 
 def main():
