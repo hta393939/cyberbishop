@@ -4,7 +4,7 @@ import math
 import copy
 import random
 
-W, H = 128, 128
+W, H = 114, 128
 
 GAME_NAME = "memorypoker"
 GAME_GENRE = GAME_NAME
@@ -29,6 +29,8 @@ SE_MENU = 4
 SE_CANCEL = 5
 SE_WALK = 6
 
+SE_FOO = 25
+SE_BAR = 25
 
 
 # 128, 32 から 16, 2
@@ -86,7 +88,8 @@ class InputManager:
     self.fires = [False] * 8
 
   def update(self):
-    """fires から取得する"""
+    """結果は fires から取得する"""
+
     for (i, keys) in enumerate(self.keyss):
       kdown = 0
       for k in keys:
@@ -118,6 +121,20 @@ class InputManager:
         self.counts[i + 4] = 0
     
       self.fires[i + 4] = (self.counts[i + 4] % self.mod_value) == 1
+
+    if pyxel.btn(pyxel.MOUSE_BUTTON_LEFT):
+
+      x = pyxel.mouse_x
+      y = pyxel.mouse_y
+      if y < H * 0.25:
+        self.fires[0] = True # 上
+      if y >= H * 0.75:
+        self.fires[2] = True # 下
+      if x >= W * 0.75:
+        self.fires[1] = True
+      if x < W * 0.25:
+        self.fires[3] = True
+
 
 
 class BaseSprite:
@@ -213,8 +230,8 @@ class PlayerSprite(BaseSprite):
     if fires[2]:
       dy = 1
 
-    if dx != 0: # 横優先で斜め不可
-      dy = 0
+    #if dx != 0: # 横優先で斜め不可
+    #  dy = 0
 
     self.x += dx
     self.y += dy
@@ -252,12 +269,9 @@ class Game:
 
     # プレイヤーを初期化
     self.player = PlayerSprite(0, 0)
-    self.boss = BossSprite(100, 60)
+    self.boss = BossSprite(96, 64)
 
     self.shots = []
-    for i in range(10):
-      shot = ShotSprite(i * 10, 80)
-      self.shots.append(shot)
 
     self.nicos = []
     for i in range(10):
@@ -276,10 +290,11 @@ class Game:
 
     # Pyxelの起動
     pyxel.init(W, H, title="nico")
+    pyxel.mouse(True)  
     pyxel.load("my_resource.pyxres")
     pyxel.run(self.update, self.draw)
 
-    # my_resource.pyxpal 取りに行ってるんだが??
+    # my_resource.pyxpal 取りに行ってるんだが??  
 
 
   def update(self):
@@ -356,20 +371,23 @@ class Game:
     #  "SCORE: {:05}".format(self.score), 13)
     #pyxel.rect(0, 0, W, 16, CI_GRAY)
     pyxel.text(10, 4,
-      "SCORE: {:05}".format(self.score), CI_MAINFONT)
+      "SCORE: {:04}".format(self.score), CI_MAINFONT)
 
   def reset(self):
     """ ステージを初期化 """
 
-    self.score = 0
+    self.score = 525
     self.fail_count = 0
 
     for eff in self.effs:
       eff.visible = False
 
     # カーソル
-    self.player.x = 10
+    self.player.x = 8
     self.player.y = 20 + 4 * 20
+
+    #pyxel.playm(1, loop=False)
+
 
 
   def control(self):
@@ -417,17 +435,15 @@ class Game:
 
 
   def fire(self):
+    pyxel.play(CH_SE, SE_FOO)
+
+
     bx = self.player.x
     by = self.player.y
     bx += 16
     by += 4
     shot = ShotSprite(bx, by)
     self.shots.append(shot)
-
-
-  def shuffle(self, target):
-    # 後で seed 配下にするかも
-    random.shuffle(target)
 
 
 def main():
