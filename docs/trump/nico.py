@@ -327,10 +327,10 @@ class Game:
 
   def drawui(self):
     str = 'SCORE {:04}'.format(self.score)
-    pyxel.pal(CI_WHITE, CI_GRAY)
-    self.text(str, 10, 4)
+    #pyxel.pal(CI_WHITE, CI_GRAY)
+    #self.text(str, 10, 4)
     pyxel.pal(CI_WHITE, CI_WHITE)
-    self.text(str, 9, 3)
+    self.text(str, W - 8, 8, anchor_x='right')
     # スコアを描画
     pyxel.pal()
 
@@ -372,7 +372,7 @@ class Game:
       #px = W/2 - len(msg) * 2
       #pyxel.rect(px - 2, MES_Y - 2, len(msg) * 4 + 2, 8, 1)
       #pyxel.text(px, MES_Y, msg, CI_MAINFONT)     
-      self.text(msg, W//2, MES_Y, anchor_x='center', anchor_y='center')
+      self.text(msg, W//2, H - 8, anchor_x='center', anchor_y='bottom')
 
     self.drawui()
 
@@ -489,8 +489,16 @@ class Game:
   def text(self, text, x, y, anchor_x='left', anchor_y='top'):
     chis = [ord(ch) for ch in text]
     num = len(chis)
-    px = x if anchor_x == 'left' else (x - num * 4)
-    py = y if anchor_y == 'top' else (y - 4)
+    px = x
+    if anchor_x == 'center':
+      px = x - num * 4
+    elif anchor_x == 'right':
+      px = x - num * 8
+    py = y
+    if anchor_y == 'center':
+      py = y - 4
+    elif anchor_y == 'bottom':
+      py = y - 8
     for chi in chis:
       bx = chi & 15
       by = chi // 16
