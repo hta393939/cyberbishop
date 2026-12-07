@@ -325,6 +325,16 @@ class Game:
     for eff in self.effs:
       eff.update()
 
+  def drawui(self):
+    str = 'SCORE {:04}'.format(self.score)
+    pyxel.pal(CI_WHITE, CI_GRAY)
+    self.text(str, 10, 4)
+    pyxel.pal(CI_WHITE, CI_WHITE)
+    self.text(str, 9, 3)
+    # スコアを描画
+    pyxel.pal()
+
+
   def draw(self):
     """ 描画処理 """
     pyxel.cls(CI_GROUND)
@@ -359,16 +369,13 @@ class Game:
       pyxel.text(px, MES_Y, msg, CI_MAINFONT)
     elif self.game_mode == MODE_GAME_CLEAR:
       msg = "CLEAR!"
-      px = W/2 - len(msg) * 2
-      pyxel.rect(px - 2, MES_Y - 2, len(msg) * 4 + 2, 8, 1)
-      pyxel.text(px, MES_Y, msg, CI_MAINFONT)     
+      #px = W/2 - len(msg) * 2
+      #pyxel.rect(px - 2, MES_Y - 2, len(msg) * 4 + 2, 8, 1)
+      #pyxel.text(px, MES_Y, msg, CI_MAINFONT)     
+      self.text(msg, W//2, MES_Y, anchor_x='center', anchor_y='center')
 
-    # スコアを描画
-    #pyxel.text(10+1, 4+1,
-    #  "SCORE: {:05}".format(self.score), 13)
-    #pyxel.rect(0, 0, W, 16, CI_GRAY)
-    pyxel.text(10, 4,
-      "SCORE: {:04}".format(self.score), CI_MAINFONT)
+    self.drawui()
+
 
   def reset(self):
     """ ステージを初期化 """
@@ -475,6 +482,22 @@ class Game:
           pyxel.playm(1, loop=False)
     hs = None
 
+  def cleared(self):
+    for shot in self.shots:
+      shot.visible = False
+
+  def text(self, text, x, y, anchor_x='left', anchor_y='top'):
+    chis = [ord(ch) for ch in text]
+    num = len(chis)
+    px = x if anchor_x == 'left' else (x - num * 4)
+    py = y if anchor_y == 'top' else (y - 4)
+    for chi in chis:
+      bx = chi & 15
+      by = chi // 16
+      pyxel.blt(px, py, 0,
+        bx * 8, by * 8,
+        8, 8, 0)
+      px += 8
 
 
 def main():
