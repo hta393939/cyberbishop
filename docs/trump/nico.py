@@ -266,11 +266,7 @@ class Game:
     self.boss = BossSprite(80, 64)
 
     self.shots = []
-
     self.nicos = []
-    for i in range(10):
-      nico = ShotSprite(i * 10 + 100, 100)
-      self.nicos.append(nico)
 
     self.effs = [KeepSprite(4, -1, EI_OK),
       KeepSprite(5, -1, EI_OK), KeepSprite(6, -1, EI_OK), KeepSprite(7, -1, EI_OK)]
@@ -344,8 +340,9 @@ class Game:
     for nico in self.nicos:
       nico.draw()
 
-    for shot in self.shots:
-      shot.draw()
+    if self.game_mode != MODE_GAME_CLEAR:
+      for shot in self.shots:
+        shot.draw()
 
     for v in self.effs:
       v.draw()
@@ -368,7 +365,6 @@ class Game:
       pyxel.rect(px - 2, MES_Y - 2, len(msg) * 4 + 2, 8, 8)
       pyxel.text(px, MES_Y, msg, CI_MAINFONT)
     elif self.game_mode == MODE_GAME_CLEAR:
-      msg = "CLEAR!"
       #px = W/2 - len(msg) * 2
       #pyxel.rect(px - 2, MES_Y - 2, len(msg) * 4 + 2, 8, 1)
       self.text('20 YEARS', W//2, H - 8 - 12, anchor_x='center', anchor_y='bottom')
@@ -461,12 +457,20 @@ class Game:
       x = shot.x
       y = shot.y
 
-      if x + 4 < bx and x < bx + 8 and y + 4 < by and y < by + 4:
-        hs.append(self.shots.pop(index))
-        pass
-      else:
-        continue
-      
+      # 
+      sox = 2
+      sw = 9 - 4
+      soy = 2
+      sh = 4
+
+      box = 1
+      bw = 16 - 2
+      boy = 2
+      bh = 16 - 4
+
+      if x + sox + sw - 1 >= bx + box and bx + box + bw - 1 >= x + sox:
+        if y + soy + sh - 1 >= by + boy and by + boy + bh - 1 >= y + soy:
+          hs.append(self.shots.pop(index))
 
     if len(hs) <= 0:
       return
@@ -478,11 +482,12 @@ class Game:
       if self.score >= 2525:
         self.score = 2525
         if self.game_mode != MODE_GAME_CLEAR:
-          self.game_mode = MODE_GAME_CLEAR
+          #self.game_mode = MODE_GAME_CLEAR
+          self.cleared()
           pyxel.playm(1, loop=False)
-    hs = None
 
   def cleared(self):
+    self.game_mode = MODE_GAME_CLEAR
     for shot in self.shots:
       shot.visible = False
 
