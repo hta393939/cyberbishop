@@ -371,8 +371,8 @@ class Game:
       msg = "CLEAR!"
       #px = W/2 - len(msg) * 2
       #pyxel.rect(px - 2, MES_Y - 2, len(msg) * 4 + 2, 8, 1)
-      #pyxel.text(px, MES_Y, msg, CI_MAINFONT)     
-      self.text(msg, W//2, H - 8, anchor_x='center', anchor_y='bottom')
+      self.text('20 YEARS', W//2, H - 8 - 12, anchor_x='center', anchor_y='bottom')
+      self.text('OMEDETO-', W//2, H - 8, anchor_x='center', anchor_y='bottom')
 
     self.drawui()
 
