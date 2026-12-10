@@ -117,9 +117,9 @@ class InputManager:
 
       x = pyxel.mouse_x
       y = pyxel.mouse_y
-      if y < H * 3 / 8:
+      if y < H * 4 / 8:
         self.fires[0] = True # 上
-      if y >= H * 5 / 8:
+      if y >= H * 4 / 8:
         self.fires[2] = True # 下
       if x >= W * 6 / 8:
         self.fires[1] = True
@@ -323,13 +323,9 @@ class Game:
       eff.update()
 
   def drawui(self):
-    str = 'SCORE {:04}'.format(self.score)
-    #pyxel.pal(pyxel.COLOR_WHITE, pyxel.COLOR_GRAY)
-    #self.text(str, 10, 4)
-    pyxel.pal(pyxel.COLOR_WHITE, pyxel.COLOR_WHITE)
+    str = '      {:04}'.format(self.score)
     self.text(str, W - 16, 16, anchor_x='right')
     # スコアを描画
-    pyxel.pal()
 
 
   def draw(self):
@@ -389,9 +385,13 @@ class Game:
         pyxel.pal(pyxel.COLOR_WHITE, pyxel.COLOR_WHITE)
       self.text('20 YEARS', W//2, H - 40, anchor_x='center', anchor_y='bottom')
       self.text('OMEDETO-', W//2, H - 24, anchor_x='center', anchor_y='bottom')
-      pyxel.pal()
 
     self.drawui()
+    pyxel.pal()
+
+    str = 'SCORE     '
+    self.text(str, W - 16, 16, anchor_x='right')
+
 
 
   def reset(self):
