@@ -6,7 +6,7 @@ import random
 
 from res import Res
 
-W, H = 114, 128
+W, H = 112, 128
 
 GAME_NAME = "memorypoker"
 GAME_GENRE = GAME_NAME
@@ -263,7 +263,7 @@ class Game:
 
     # プレイヤーを初期化
     self.player = PlayerSprite(0, 0)
-    self.boss = BossSprite(80, 64)
+    self.boss = BossSprite(80, 48)
 
     self.shots = []
     self.nicos = []
@@ -326,7 +326,7 @@ class Game:
     #pyxel.pal(CI_WHITE, CI_GRAY)
     #self.text(str, 10, 4)
     pyxel.pal(CI_WHITE, CI_WHITE)
-    self.text(str, W - 8, 8, anchor_x='right')
+    self.text(str, W - 8, 16, anchor_x='right')
     # スコアを描画
     pyxel.pal()
 
@@ -334,6 +334,21 @@ class Game:
   def draw(self):
     """ 描画処理 """
     pyxel.cls(CI_GROUND)
+
+    for i in range(14):
+      pyxel.blt(0, (i + 1) * 8, 0,
+        240, 72,
+        8, 8, CI_TR0)
+      pyxel.blt(W - 8, (i + 1) * 8, 0,
+        240, 72,
+        8, 8, CI_TR0)
+
+      pyxel.blt(i * 8, 0, 0,
+        240, 72,
+        8, 8, CI_TR0)
+      pyxel.blt(i * 8, H - 8, 0,
+        240, 72,
+        8, 8, CI_TR0)
 
     self.boss.draw()
 
@@ -367,8 +382,8 @@ class Game:
     elif self.game_mode == MODE_GAME_CLEAR:
       #px = W/2 - len(msg) * 2
       #pyxel.rect(px - 2, MES_Y - 2, len(msg) * 4 + 2, 8, 1)
-      self.text('20 YEARS', W//2, H - 8 - 12, anchor_x='center', anchor_y='bottom')
-      self.text('OMEDETO-', W//2, H - 8, anchor_x='center', anchor_y='bottom')
+      self.text('20 YEARS', W//2, H - 24, anchor_x='center', anchor_y='bottom')
+      self.text('OMEDETO-', W//2, H - 16, anchor_x='center', anchor_y='bottom')
 
     self.drawui()
 
