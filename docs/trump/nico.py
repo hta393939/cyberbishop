@@ -77,6 +77,8 @@ class InputManager:
   def reset(self):
     self.counts = [0] * 8
     self.fires = [False] * 8
+    # 上の 0 から
+    self.pre_list = []
 
   def update(self):
     """結果は fires から取得する"""
@@ -121,11 +123,47 @@ class InputManager:
         self.fires[0] = True # 上
       if y >= H * 4 / 8:
         self.fires[2] = True # 下
+
       if x >= W * 6 / 8:
+        self.pre_list = [
+          2,2,2,2,2, 2,2,2,2,2,
+          2,2,2,2,2, 2,2,2,2,2,
+          0,0,0,0,0, 0,0,0,0,0,0,0,0,0,0,
+          2,2,2,2,2, 2,2,2,2,2,2,2,2,2,2,
+          0,0,0,0,0, 0,0,0,0,0,0,0,
+          2,2,2,2,2, 2,2,2,2,2,2,2,
+          0,0,0,0,0, 0,0,0,0,0,0,0,0,0,0,
+          2,2,2,2,2, 2,2,2,2,2,2,2,
+          0,0,0,0,0, 0,0,0,0,0,0,0,0,0,0,0,0,0,
+          2,2,2,2,2, 2,2,2,2,2,2,2,2,2,2,2,2,2,
+          0,0,0,0,0, 0,0,0,0,0,0,0,0,0,0,
+          2,2,2,2,2, 2,2,2,2,2,2,2,2,2,2,2,2,2,
+          0,0,0,0,0, 0,0,0,0,0,0,0,0,
+          2,2,2,2,2, 2,2,2,2,2,2,2,2,
+          0,0,0,0,0, 0,0,0,0,0,
+          2,2,2,2,2, 2,2,2,2,2,2,2,2,2,2,2,
+          0,0,0,0,0, 0,0,0,0,0,0,0,0,0,0,0,
+          2,2,2,2,2, 2,2,2,2,2,2,2,2,2,
+          0,0,0,0,0, 0,0,0,0,0,0,0,0,0,
+          2,2,2,2,2, 2,2,2,2,2,
+          0,0,0,0,0, 0,0,0,0,0,0,0,0,0,0,
+          2,2,2,2,2, 2,2,2,2,2,2,2,2,2,2,
+          0,0,0,0,0, 0,0,0,0,0,0,0,0,0,0,
+          2,2,2,2,2, 2,2,2,2,2,
+          0,0,0,0,0, 0,0,0,0,0,
+          2,2,2,2,2, 2,2,2,2
+        ]
+      elif x >= W * 6 / 8:
         self.fires[1] = True
-      if x < W * 2 / 8:
+      elif x < W * 2 / 8:
         self.fires[3] = True
 
+    if len(self.pre_list) >= 1:
+      index = self.pre_list.pop(0)
+      self.fires = [False] * 8
+      self.fires[index] = True
+
+      self.fires[4] = True if pyxel.frame_count % self.mod_value == 1 else False
 
 
 class BaseSprite:
@@ -413,30 +451,6 @@ class Game:
 
     if self.game_mode == MODE_PLAY:
       self.play_control()
-
-
-    abut = self.input_manager.fires[4]
-    bbut = self.input_manager.fires[5]
-    cbut = self.input_manager.fires[6]
-    dbut = self.input_manager.fires[7]
-    click = abut or bbut or cbut
-
-    if click:
-      # Title -> Play
-      if self.game_mode == MODE_TITLE:
-        self.game_mode = MODE_PLAY
-        pyxel.play(CH_SE, 3)
-        pyxel.reset()
-        return
-
-      # Game Over -> Title
-      if self.game_mode == MODE_GAME_OVER:
-        self.game_mode = MODE_TITLE
-
-        # Reset
-        pyxel.play(CH_SE, 3)
-        self.reset()
-        return
 
 
   def play_control(self):
