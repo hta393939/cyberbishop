@@ -14,11 +14,10 @@ GAME_GENRE = GAME_NAME
 MES_Y = 120
 
 CI_GROUND = 3
-CI_MAINFONT = 7
+CI_MAINFONT = pyxel.COLOR_WHITE
 # 透明キーインデックス
 CI_TR0 = 15
-CI_WHITE = 7
-CI_GRAY = 13
+
 
 CH_SUBSE = 2
 CH_SE = 3
@@ -118,13 +117,13 @@ class InputManager:
 
       x = pyxel.mouse_x
       y = pyxel.mouse_y
-      if y < H * 0.25:
+      if y < H * 3 / 8:
         self.fires[0] = True # 上
-      if y >= H * 0.75:
+      if y >= H * 5 / 8:
         self.fires[2] = True # 下
-      if x >= W * 0.75:
+      if x >= W * 6 / 8:
         self.fires[1] = True
-      if x < W * 0.25:
+      if x < W * 2 / 8:
         self.fires[3] = True
 
 
@@ -177,28 +176,35 @@ class BossSprite(BaseSprite):
     super().__init__(x, y, 16, 16)
 
   def draw(self):
-    topo = pyxel.frame_count % 30
-    u = 160 + (0 if topo < 15 else 16)
+    topo = pyxel.frame_count % 32
+    u = 160 + (0 if topo < 16 else 16)
     pyxel.blt(self.x, self.y, 0,
       u, 64, self.w, self.h, CI_TR0)
 
 
 class KeepSprite(BaseSprite):
-  def __init__(self, x, y, index = 0):
+  def __init__(self, x, y, u, v):
     """ コンストラクタ """
     super().__init__(x, y)
-    self.index = index
+    self.u = u
+    self.v = v
+    self.max = 8 * 4
+    self.count = 0
+
+  def update(self):
+    if self.count >= self.max:
+      self.visible = False
 
   def draw(self):
     """ 描画処理 """
     if not self.visible:
       return
 
-    pyxel.blt(self.x, self.y, 0,
-      256 - 32, 64, self.w, self.h, CI_TR0)
+    index = self.count // 8
 
-      # Debug
-      #pyxel.rectb(self.x, self.y, self.w, self.h, 3)
+    pyxel.blt(self.x, self.y, 0,
+      self.u + index * 8, self.v, self.w, self.h, CI_TR0)
+    self.count += 1
 
 
 class PlayerSprite(BaseSprite):
@@ -267,11 +273,7 @@ class Game:
 
     self.shots = []
     self.nicos = []
-
-    self.effs = [KeepSprite(4, -1, EI_OK),
-      KeepSprite(5, -1, EI_OK), KeepSprite(6, -1, EI_OK), KeepSprite(7, -1, EI_OK)]
-    for v in self.effs:
-      v.visible = False
+    self.effs = []
 
     self.input_manager = InputManager()
 
@@ -282,7 +284,7 @@ class Game:
     pyxel.init(W, H, title="nico")
     pyxel.mouse(True)  
     pyxel.load("my_resource.pyxres")
-    pyxel.playm(1, loop=False)
+    #pyxel.playm(1, loop=False)
     pyxel.run(self.update, self.draw)
 
     # my_resource.pyxpal 取りに行ってるんだが??  
@@ -314,7 +316,6 @@ class Game:
 
     self.hittest()
 
-
     for nico in self.nicos:
       nico.update()
 
@@ -323,10 +324,10 @@ class Game:
 
   def drawui(self):
     str = 'SCORE {:04}'.format(self.score)
-    #pyxel.pal(CI_WHITE, CI_GRAY)
+    #pyxel.pal(pyxel.COLOR_WHITE, pyxel.COLOR_GRAY)
     #self.text(str, 10, 4)
-    pyxel.pal(CI_WHITE, CI_WHITE)
-    self.text(str, W - 8, 16, anchor_x='right')
+    pyxel.pal(pyxel.COLOR_WHITE, pyxel.COLOR_WHITE)
+    self.text(str, W - 16, 16, anchor_x='right')
     # スコアを描画
     pyxel.pal()
 
@@ -359,8 +360,8 @@ class Game:
       for shot in self.shots:
         shot.draw()
 
-    for v in self.effs:
-      v.draw()
+      for v in self.effs:
+        v.draw()
 
     # プレイヤーを描画
     self.player.draw()
@@ -382,8 +383,13 @@ class Game:
     elif self.game_mode == MODE_GAME_CLEAR:
       #px = W/2 - len(msg) * 2
       #pyxel.rect(px - 2, MES_Y - 2, len(msg) * 4 + 2, 8, 1)
-      self.text('20 YEARS', W//2, H - 24, anchor_x='center', anchor_y='bottom')
-      self.text('OMEDETO-', W//2, H - 16, anchor_x='center', anchor_y='bottom')
+      if (pyxel.frame_count % 32) < 16:
+        pyxel.pal(pyxel.COLOR_WHITE, pyxel.COLOR_RED)
+      else:
+        pyxel.pal(pyxel.COLOR_WHITE, pyxel.COLOR_WHITE)
+      self.text('20 YEARS', W//2, H - 40, anchor_x='center', anchor_y='bottom')
+      self.text('OMEDETO-', W//2, H - 24, anchor_x='center', anchor_y='bottom')
+      pyxel.pal()
 
     self.drawui()
 
@@ -500,6 +506,11 @@ class Game:
           #self.game_mode = MODE_GAME_CLEAR
           self.cleared()
           pyxel.playm(1, loop=False)
+      else:
+        x = shot.x + 1 + pyxel.rndi(-1, 1)
+        y = shot.y + pyxel.rndi(-1, 1)
+        eff = KeepSprite(x, y, 224, 48)
+        self.effs.append(eff)
 
   def cleared(self):
     self.game_mode = MODE_GAME_CLEAR
